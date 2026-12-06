@@ -17,12 +17,18 @@ public class StrongSignalsController {
         this.strongSignalsService = strongSignalsService;
     }
 
+    /**
+     * POST: Принимает GPS сигнал в виде String строки
+     */
     @PostMapping
     public ResponseEntity<StrongSignals> postSignal(@RequestBody String gpsSignal) {
         StrongSignals savedSignal = strongSignalsService.saveSignal(gpsSignal);
         return ResponseEntity.ok(savedSignal);
     }
 
+    /**
+     * GET: Возвращает ВЕСЬ список сигналов и игроков
+     */
     @GetMapping
     public ResponseEntity<List<StrongSignals>> getAllSignals() {
         List<StrongSignals> signals = strongSignalsService.getAllSignals();

@@ -4,7 +4,6 @@ import com.poptsov.gameactivitymonitoringservice.core.PlayerActivityTracker;
 import com.poptsov.gameactivitymonitoringservice.model.StrongSignals;
 import com.poptsov.gameactivitymonitoringservice.repository.StrongSignalsRepository;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -21,9 +20,12 @@ public class StrongSignalsService {
         this.seTracker = seTracker;
     }
 
-    @Transactional
+    /**
+     * Сохраняет GPS сигнал с текущим онлайном игроков Space Engineers
+     */
     public StrongSignals saveSignal(String gpsSignal) {
-        StrongSignals signal = new StrongSignals(gpsSignal);
+        StrongSignals signal = new StrongSignals();
+        signal.setGpsCoordinates(gpsSignal);
         
         // Получаем текущий онлайн Space Engineers для этого сигнала
         List<String> currentPlayers = seTracker.getCurrentOnlinePlayers();
@@ -36,7 +38,9 @@ public class StrongSignalsService {
         return strongSignalsRepository.save(signal);
     }
 
-    @Transactional(readOnly = true)
+    /**
+     * Возвращает все сохранённые сигналы
+     */
     public List<StrongSignals> getAllSignals() {
         return strongSignalsRepository.findAll();
     }

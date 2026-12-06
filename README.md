@@ -106,7 +106,7 @@ Tests use temporary logs/JSON files and disable both scheduled game pollers. The
 
 ## Strong Signals API
 
-Сохраняет GPS координаты сильных сигналов (Strong Signals) из Space Engineers вместе со списком игроков, которые находились онлайн на момент фиксации сигнала. Данные хранятся в SQLite базе данных `strong_signals.db` в корне проекта.
+Сохраняет GPS координаты сильных сигналов (Strong Signals) из Space Engineers вместе со списком игроков, которые находились онлайн на момент фиксации сигнала. Данные хранятся в текстовом файле `strong_signals.txt` в корне проекта.
 
 Каждый запрос требует заголовок `X-API-KEY`, совпадающий с `API_KEY`. Base path: `/api/v1/strong-signals`
 
@@ -182,10 +182,23 @@ X-API-KEY: your_secret_key
 | `gpsCoordinates` | String | GPS координаты сигнала в исходном формате |
 | `players` | Array[String] | Список никнеймов игроков, онлайн на момент сохранения |
 
+### Формат файла strong_signals.txt
+
+Данные хранятся в текстовом файле в формате:
+```
+id|gpsCoordinates|player1,player2,player3
+```
+
+Пример:
+```
+0|GPS:Strong Unknown Signal 382:-321813.107160345:-2449081.98449967:380796.449375928:#FFFFFF00:|Player1,Player2
+1|GPS:Strong Unknown Signal 105:123456.789:-987654.321:111222.333:#FF0000FF:|Player3,Player4,Player5
+```
+
 ### Ошибки
 
 | HTTP Status | Code | Описание |
 | --- | --- | --- |
 | 401 | `UNAUTHORIZED` | Отсутствует или неверный `X-API-KEY` заголовок |
 | 400 | `INVALID_REQUEST` | Пустое или некорректное тело запроса |
-| 500 | `DATABASE_ERROR` | Ошибка доступа к базе данных |
+| 500 | `STORAGE_ERROR` | Ошибка доступа к файлу хранилища |
