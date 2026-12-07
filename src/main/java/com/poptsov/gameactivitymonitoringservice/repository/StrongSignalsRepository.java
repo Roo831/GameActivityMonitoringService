@@ -91,8 +91,9 @@ public class StrongSignalsRepository {
                 }
             }
 
-            // Атомарная замена
-            Files.move(tempFile, filePath, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            // Удаляем целевой файл и переименовываем временный
+            Files.deleteIfExists(filePath);
+            Files.move(tempFile, filePath, StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException e) {
             throw new RuntimeException("Failed to save strong signals to file", e);
         }
