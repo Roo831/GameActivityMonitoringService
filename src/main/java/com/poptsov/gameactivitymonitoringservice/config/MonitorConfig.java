@@ -1,16 +1,18 @@
 package com.poptsov.gameactivitymonitoringservice.config;
 
 import com.poptsov.gameactivitymonitoringservice.core.PlayerActivityTracker;
+import com.poptsov.gameactivitymonitoringservice.repository.ActivityEventRepository;
 import com.poptsov.gameactivitymonitoringservice.repository.ActivityRepository;
 import com.poptsov.gameactivitymonitoringservice.repository.LogFileActivityRepository;
-import org.springframework.beans.factory.annotation.Qualifier;
-import java.nio.file.Path;
 import com.poptsov.gameactivitymonitoringservice.service.AnalyticsService;
 import com.poptsov.gameactivitymonitoringservice.service.WatchlistService;
-import java.time.Clock;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
+import java.nio.file.Path;
+import java.time.Clock;
 
 @Configuration
 public class MonitorConfig {
@@ -49,12 +51,12 @@ public class MonitorConfig {
     }
 
     @Bean
-    public AnalyticsService seAnalyticService(@Qualifier("seActivityRepository") ActivityRepository repository) {
+    public AnalyticsService seAnalyticService(ActivityEventRepository repository) {
         return new AnalyticsService(repository);
     }
 
     @Bean
-    public AnalyticsService rustAnalyticService(@Qualifier("rustActivityRepository") ActivityRepository repository) {
+    public AnalyticsService rustAnalyticService(ActivityEventRepository repository) {
         return new AnalyticsService(repository);
     }
 }

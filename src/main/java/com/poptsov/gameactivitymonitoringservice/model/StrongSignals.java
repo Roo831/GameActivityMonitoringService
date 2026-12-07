@@ -1,25 +1,30 @@
 package com.poptsov.gameactivitymonitoringservice.model;
 
+import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Сущность Strong Signals - GPS координаты сигнала со списком игроков
- */
+@Entity
+@Table(name = "strong_signals")
 public class StrongSignals {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private String gpsCoordinates;
-    private List<String> players;
 
-    public StrongSignals() {
-        this.players = new ArrayList<>();
+    @Column(name = "gps_coordinates", nullable = false, columnDefinition = "TEXT")
+    private String gpsCoordinates;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "strong_signals_players", joinColumns = @JoinColumn(name = "signal_id"))
+    @Column(name = "player_name", nullable = false)
+    private List<String> players = new ArrayList<>();
+
+    protected StrongSignals() {
     }
 
-    public StrongSignals(Long id, String gpsCoordinates, List<String> players) {
-        this.id = id;
+    public StrongSignals(String gpsCoordinates) {
         this.gpsCoordinates = gpsCoordinates;
-        this.players = players != null ? players : new ArrayList<>();
     }
 
     public Long getId() {
@@ -47,9 +52,6 @@ public class StrongSignals {
     }
 
     public void addPlayer(String player) {
-        if (this.players == null) {
-            this.players = new ArrayList<>();
-        }
         this.players.add(player);
     }
 }

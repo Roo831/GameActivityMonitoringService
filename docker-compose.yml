@@ -1,6 +1,23 @@
 version: '3.8'
 
 services:
+  postgresdb:
+    image: postgres:15-alpine
+    container_name: game-monitor-postgres
+    restart: always
+    environment:
+      POSTGRES_DB: game_monitor
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
   game-monitor-backend:
     image: roo831/game-activity-monitoring-service:latest
     pull_policy: always
@@ -11,6 +28,20 @@ services:
     env_file:
       - .env
     environment:
+      - DB_HOST=postgresdb
+      - DB_PORT=5432
+      - DB_NAME=game_monitor
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres
       - APPLICATION_LOG_FILE=/app/server_logs/game-monitoring.log
+    depends_on:
+      - postgresdb
     volumes:
       - ./server_logs:/app/server_logs
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+volumes:
+  postgres_data:
