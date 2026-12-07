@@ -11,6 +11,6 @@ services:
     env_file:
       - .env
     environment:
-      - APPLICATION_LOG_FILE=/app/logs/game-monitoring.log
+      - APPLICATION_LOG_FILE=/app/server_logs/game-monitoring.log
     volumes:
-      - ./server_logs:/app/logs
+      - ./server_logs:/app/server_logs

@@ -106,7 +106,7 @@ Tests use temporary logs/JSON files and disable both scheduled game pollers. The
 
 ## Strong Signals API
 
-Сохраняет GPS координаты сильных сигналов (Strong Signals) из Space Engineers вместе со списком игроков, которые находились онлайн на момент фиксации сигнала. Данные хранятся в текстовом файле `strong_signals.txt` в корне проекта.
+Сохраняет GPS координаты сильных сигналов (Strong Signals) из Space Engineers вместе со списком игроков, которые находились онлайн на момент фиксации сигнала. Данные хранятся в текстовом файле `strong_signals.txt` в директории логов `/app/server_logs/strong_signals.txt` внутри контейнера.
 
 Каждый запрос требует заголовок `X-API-KEY`, совпадающий с `API_KEY`. Base path: `/api/v1/strong-signals`
 
@@ -194,6 +194,8 @@ id|gpsCoordinates|player1,player2,player3
 0|GPS:Strong Unknown Signal 382:-321813.107160345:-2449081.98449967:380796.449375928:#FFFFFF00:|Player1,Player2
 1|GPS:Strong Unknown Signal 105:123456.789:-987654.321:111222.333:#FF0000FF:|Player3,Player4,Player5
 ```
+
+Файл располагается в `/app/server_logs/strong_signals.txt` внутри контейнера (примонтирован из `./server_logs/strong_signals.txt` на хосте).
 
 ### Ошибки
 

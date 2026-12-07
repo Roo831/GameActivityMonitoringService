@@ -19,7 +19,7 @@ public class StrongSignalsRepository {
     private final AtomicLong idGenerator = new AtomicLong(0);
 
     public StrongSignalsRepository() {
-        this.filePath = Path.of("strong_signals.txt");
+        this.filePath = Path.of("/app/server_logs/strong_signals.txt");
         loadFromFile();
     }
 
