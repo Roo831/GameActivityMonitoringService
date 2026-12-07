@@ -98,4 +98,109 @@ Equal join/exit timestamps are not used as evidence: monitor startup/shutdown ca
 
 **Breaking watchlist change:** registration now requires recipient IDs; pending reads return durable events and require explicit acknowledgement. The former in-memory prototype had no durable subscriptions to migrate. Update clients together with DiscordBotSE: pause the bot, rebuild/deploy the backend, then rebuild/deploy the bot. `/stats`, `/raw`, `/nicknames` and API-key authentication keep their existing JSON contracts.
 
+## Coordinated upgrade
+
+**Breaking watchlist change:** registration now requires recipient IDs; pending reads return durable events and require explicit acknowledgement. The former in-memory prototype had no durable subscriptions to migrate. Update clients together with DiscordBotSE: pause the bot, rebuild/deploy the backend, then rebuild/deploy the bot. `/stats`, `/raw`, `/nicknames` and API-key authentication keep their existing JSON contracts.
+
 Tests use temporary logs/JSON files and disable both scheduled game pollers. They verify restart, corrupted state and failed-write preservation. Query-parser tests use a local UDP fixture; they do not connect to live game servers or Discord.
+
+## Strong Signals API
+
+Сохраняет GPS координаты сильных сигналов (Strong Signals) из Space Engineers вместе со списком игроков, которые находились онлайн на момент фиксации сигнала. Данные хранятся в текстовом файле `strong_signals.txt` в директории логов `/app/server_logs/strong_signals.txt` внутри контейнера.
+
+Каждый запрос требует заголовок `X-API-KEY`, совпадающий с `API_KEY`. Base path: `/api/v1/strong-signals`
+
+| Endpoint | Method | Request Body | Response |
+| --- | --- | --- | --- |
+| `/api/v1/strong-signals` | POST | String (GPS координаты) | `StrongSignals` (сохранённый сигнал) |
+| `/api/v1/strong-signals` | GET | — | Array of `StrongSignals` (все сигналы) |
+
+### Формат GPS координат
+
+Ожидаемый формат строки соответствует формату из игры:
+```
+GPS:Strong Unknown Signal 382:-321813.107160345:-2449081.98449967:380796.449375928:#FFFFFF00:
+```
+
+Строка должна содержать:
+- Префикс `GPS:`
+- Название сигнала
+- Координаты X, Z, Y
+- Цвет в формате hex
+
+### Пример запроса POST (сохранение сигнала)
+
+**Request:**
+```http
+POST /api/v1/strong-signals
+X-API-KEY: your_secret_key
+Content-Type: text/plain
+
+GPS:Strong Unknown Signal 382:-321813.107160345:-2449081.98449967:380796.449375928:#FFFFFF00:
+```
+
+**Response (HTTP 200):**
+```json
+{
+  "id": 1,
+  "gpsCoordinates": "GPS:Strong Unknown Signal 382:-321813.107160345:-2449081.98449967:380796.449375928:#FFFFFF00:",
+  "players": ["Player1", "Player2", "Player3"]
+}
+```
+
+При сохранении сигнала автоматически фиксируется текущий список игроков, находящихся онлайн на сервере Space Engineers (на основе последних данных опроса A2S). Если сервер недоступен или ещё не был опрошен, список игроков будет пустым.
+
+### Пример запроса GET (получение всех сигналов)
+
+**Request:**
+```http
+GET /api/v1/strong-signals
+X-API-KEY: your_secret_key
+```
+
+**Response (HTTP 200):**
+```json
+[
+  {
+    "id": 1,
+    "gpsCoordinates": "GPS:Strong Unknown Signal 382:-321813.107160345:-2449081.98449967:380796.449375928:#FFFFFF00:",
+    "players": ["Player1", "Player2"]
+  },
+  {
+    "id": 2,
+    "gpsCoordinates": "GPS:Strong Unknown Signal 105:123456.789:-987654.321:111222.333:#FF0000FF:",
+    "players": ["Player3", "Player4", "Player5"]
+  }
+]
+```
+
+### Структура ответа StrongSignals
+
+| Поле | Тип | Описание |
+| --- | --- | --- |
+| `id` | Long | Уникальный идентификатор сигнала (автоинкремент) |
+| `gpsCoordinates` | String | GPS координаты сигнала в исходном формате |
+| `players` | Array[String] | Список никнеймов игроков, онлайн на момент сохранения |
+
+### Формат файла strong_signals.txt
+
+Данные хранятся в текстовом файле в формате:
+```
+id|gpsCoordinates|player1,player2,player3
+```
+
+Пример:
+```
+0|GPS:Strong Unknown Signal 382:-321813.107160345:-2449081.98449967:380796.449375928:#FFFFFF00:|Player1,Player2
+1|GPS:Strong Unknown Signal 105:123456.789:-987654.321:111222.333:#FF0000FF:|Player3,Player4,Player5
+```
+
+Файл располагается в `/app/server_logs/strong_signals.txt` внутри контейнера (примонтирован из `./server_logs/strong_signals.txt` на хосте).
+
+### Ошибки
+
+| HTTP Status | Code | Описание |
+| --- | --- | --- |
+| 401 | `UNAUTHORIZED` | Отсутствует или неверный `X-API-KEY` заголовок |
+| 400 | `INVALID_REQUEST` | Пустое или некорректное тело запроса |
+| 500 | `STORAGE_ERROR` | Ошибка доступа к файлу хранилища |

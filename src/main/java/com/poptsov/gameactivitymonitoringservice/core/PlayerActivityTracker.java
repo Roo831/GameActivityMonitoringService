@@ -10,6 +10,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.List;
 import java.text.Normalizer;
 import java.util.HashMap;
 import java.util.Locale;
@@ -96,5 +97,12 @@ public class PlayerActivityTracker {
         } catch (Exception error) {
             log.error("[{}] Could not persist shutdown sessions", gameName, error);
         }
+    }
+
+    /**
+     * Возвращает список игроков, которые в данный момент онлайн
+     */
+    public synchronized List<String> getCurrentOnlinePlayers() {
+        return new ArrayList<>(lastOnlinePlayers.values());
     }
 }
