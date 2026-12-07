@@ -77,8 +77,12 @@ public class StrongSignalsRepository {
      */
     private void saveToFile() {
         try {
-            // Пишем во временный файл для атомарности
-            Path tempFile = Files.createTempFile(filePath.getParent(), "strong_signals_", ".tmp");
+            // Пишем во временный файл в той же директории
+            Path parentDir = filePath.getParent();
+            if (parentDir == null) {
+                parentDir = Path.of(".");
+            }
+            Path tempFile = Files.createTempFile(parentDir, "strong_signals_", ".tmp");
             try (BufferedWriter writer = Files.newBufferedWriter(tempFile, StandardCharsets.UTF_8)) {
                 for (StrongSignals signal : signals) {
                     String playersStr = String.join(",", signal.getPlayers());
@@ -86,7 +90,7 @@ public class StrongSignalsRepository {
                     writer.newLine();
                 }
             }
-            
+
             // Атомарная замена
             Files.move(tempFile, filePath, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         } catch (IOException e) {
