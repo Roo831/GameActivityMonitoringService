@@ -18,7 +18,6 @@ import java.time.*;
 import java.util.*;
 import java.util.stream.Stream;
 
-@Service
 public class AnalyticsService {
     // shortcut: co-presence is a teammate heuristic; verified identity/team data is needed for confirmed membership.
     private static final long MIN_SHARED_SESSION_SECONDS = 15 * 60;
