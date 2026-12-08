@@ -1,7 +1,6 @@
 package com.poptsov.gameactivitymonitoringservice.config;
 
 import com.poptsov.gameactivitymonitoringservice.core.PlayerActivityTracker;
-import com.poptsov.gameactivitymonitoringservice.repository.ActivityEventRepository;
 import com.poptsov.gameactivitymonitoringservice.repository.ActivityRepository;
 import com.poptsov.gameactivitymonitoringservice.repository.LogFileActivityRepository;
 import com.poptsov.gameactivitymonitoringservice.service.AnalyticsService;
@@ -51,12 +50,12 @@ public class MonitorConfig {
     }
 
     @Bean
-    public AnalyticsService seAnalyticService(ActivityEventRepository repository) {
+    public AnalyticsService seAnalyticService(@Qualifier("seActivityRepository") ActivityRepository repository) {
         return new AnalyticsService(repository);
     }
 
     @Bean
-    public AnalyticsService rustAnalyticService(ActivityEventRepository repository) {
+    public AnalyticsService rustAnalyticService(@Qualifier("rustActivityRepository") ActivityRepository repository) {
         return new AnalyticsService(repository);
     }
 }

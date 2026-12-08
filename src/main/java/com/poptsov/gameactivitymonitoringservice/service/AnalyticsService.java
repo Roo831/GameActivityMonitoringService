@@ -1,6 +1,5 @@
 package com.poptsov.gameactivitymonitoringservice.service;
 
-import com.poptsov.gameactivitymonitoringservice.model.ActivityEventEntity;
 import com.poptsov.gameactivitymonitoringservice.model.NicknameReport;
 import com.poptsov.gameactivitymonitoringservice.model.PlayerActivityReport;
 import com.poptsov.gameactivitymonitoringservice.model.PlayerActivityReport.DayActivity;
@@ -9,9 +8,7 @@ import com.poptsov.gameactivitymonitoringservice.model.RawDataReport;
 import com.poptsov.gameactivitymonitoringservice.model.RawDataReport.ActivityEvent;
 import com.poptsov.gameactivitymonitoringservice.model.SimilarActivityReport;
 import com.poptsov.gameactivitymonitoringservice.model.SimilarActivityReport.SimilarPlayer;
-import com.poptsov.gameactivitymonitoringservice.repository.ActivityEventRepository;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import com.poptsov.gameactivitymonitoringservice.repository.ActivityRepository;
 
 import java.text.Normalizer;
 import java.time.*;
@@ -21,15 +18,15 @@ import java.util.stream.Stream;
 public class AnalyticsService {
     // shortcut: co-presence is a teammate heuristic; verified identity/team data is needed for confirmed membership.
     private static final long MIN_SHARED_SESSION_SECONDS = 15 * 60;
-    private final ActivityEventRepository activityEventRepository;
+    private final ActivityRepository activityRepository;
     private final Clock clock;
 
-    public AnalyticsService(ActivityEventRepository activityEventRepository) {
-        this(activityEventRepository, Clock.systemDefaultZone());
+    public AnalyticsService(ActivityRepository activityRepository) {
+        this(activityRepository, Clock.systemDefaultZone());
     }
 
-    public AnalyticsService(ActivityEventRepository activityEventRepository, Clock clock) {
-        this.activityEventRepository = activityEventRepository;
+    public AnalyticsService(ActivityRepository activityRepository, Clock clock) {
+        this.activityRepository = activityRepository;
         this.clock = clock;
     }
 
