@@ -8,7 +8,7 @@ services:
     environment:
       POSTGRES_DB: game_monitor
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_PASSWORD: ${postgres_pass}
     ports:
       - "5432:5432"
     volumes:
@@ -32,7 +32,7 @@ services:
       - DB_PORT=5432
       - DB_NAME=game_monitor
       - DB_USER=postgres
-      - DB_PASSWORD=postgres
+      - DB_PASSWORD=${postgres_pass}
       - APPLICATION_LOG_FILE=/app/server_logs/game-monitoring.log
     depends_on:
       - postgresdb
