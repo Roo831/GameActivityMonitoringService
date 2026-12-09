@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-initial-schema
+      author: game-monitor
+      changes:
+        - sqlFile:
+            path: 001-initial-schema.sql
+            relativeToChangelogFile: true
+            splitStatements: true

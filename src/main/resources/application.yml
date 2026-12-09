@@ -1,27 +1,43 @@
 spring:
   application:
     name: GameActivityMonitoringService
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:game_monitor}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: org.postgresql.Driver
+  liquibase:
+    enabled: true
+    change-log: classpath:db/changelog/db.changelog-master.yml
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
 server:
   port: 8083
 
 logging:
   file:
-    name: ${APPLICATION_LOG_FILE:./logs/game-monitoring.log}
+    name: ${APPLICATION_LOG_FILE:./server_logs/game-monitoring.log}
 
 watchlist:
-  state-file: "/app/logs/watchlist.json"
+  state-file: "/app/server_logs/watchlist.json"
 
 se:
   monitor:
     server-ip: "5.9.118.202"
     query-port: 27021
-    log-file-path: "/app/logs/alehouse.txt"
+    log-file-path: "/app/server_logs/alehouse.txt"
 
 rust:
   monitor:
     server-ip: "80.242.59.104"
     query-port: 35110
-    log-file-path: "/app/logs/ggrust#3.txt"
+    log-file-path: "/app/server_logs/ggrust#3.txt"
 
 api:
   security:
