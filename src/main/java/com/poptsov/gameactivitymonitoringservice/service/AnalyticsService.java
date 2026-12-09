@@ -1,32 +1,31 @@
 package com.poptsov.gameactivitymonitoringservice.service;
 
+import com.poptsov.gameactivitymonitoringservice.model.ActivityEventEntity;
 import com.poptsov.gameactivitymonitoringservice.model.NicknameReport;
 import com.poptsov.gameactivitymonitoringservice.model.PlayerActivityReport;
 import com.poptsov.gameactivitymonitoringservice.model.PlayerActivityReport.DayActivity;
 import com.poptsov.gameactivitymonitoringservice.model.PlayerActivityReport.Session;
 import com.poptsov.gameactivitymonitoringservice.model.RawDataReport;
-import com.poptsov.gameactivitymonitoringservice.model.RawDataReport.ActivityEvent;
 import com.poptsov.gameactivitymonitoringservice.model.SimilarActivityReport;
 import com.poptsov.gameactivitymonitoringservice.model.SimilarActivityReport.SimilarPlayer;
-import com.poptsov.gameactivitymonitoringservice.repository.ActivityRepository;
+import com.poptsov.gameactivitymonitoringservice.repository.ActivityEventRepository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.text.Normalizer;
 import java.time.*;
 import java.util.*;
-import java.util.stream.Stream;
 
 public class AnalyticsService {
-    // shortcut: co-presence is a teammate heuristic; verified identity/team data is needed for confirmed membership.
     private static final long MIN_SHARED_SESSION_SECONDS = 15 * 60;
-    private final ActivityRepository activityRepository;
+    private final ActivityEventRepository activityEventRepository;
     private final Clock clock;
 
-    public AnalyticsService(ActivityRepository activityRepository) {
-        this(activityRepository, Clock.systemDefaultZone());
+    public AnalyticsService(ActivityEventRepository activityEventRepository) {
+        this(activityEventRepository, Clock.systemDefaultZone());
     }
 
-    public AnalyticsService(ActivityRepository activityRepository, Clock clock) {
-        this.activityRepository = activityRepository;
+    public AnalyticsService(ActivityEventRepository activityEventRepository, Clock clock) {
+        this.activityEventRepository = activityEventRepository;
         this.clock = clock;
     }
 
@@ -70,10 +69,9 @@ public class AnalyticsService {
         validDays(days);
         LocalDateTime now = LocalDateTime.now(clock);
         LocalDateTime threshold = now.minusDays(days);
-        String target = nickname;
         List<ActivityEventEntity> entities = activityEventRepository.findByGameAndNicknameAndPeriod("rust", nickname, threshold, now);
-        List<ActivityEvent> events = entities.stream()
-                .map(e -> new ActivityEvent(e.getTimestamp(), e.getAction(), e.getNickname()))
+        List<RawDataReport.ActivityEvent> events = entities.stream()
+                .map(e -> new RawDataReport.ActivityEvent(e.getTimestamp(), e.getAction(), e.getNickname()))
                 .toList();
         return new RawDataReport(nickname, days, threshold, now, clock.getZone().getId(), events);
     }
@@ -127,6 +125,26 @@ public class AnalyticsService {
                 .thenComparing(SimilarPlayer::nickname));
         return new SimilarActivityReport(nickname, days, threshold, now, clock.getZone().getId(),
                 totalSeconds, List.copyOf(players));
+    }
+
+    @Transactional(readOnly = true)
+    public NicknameReport buildListOfAllNames(int days) {
+        validDays(days);
+        LocalDateTime now = LocalDateTime.now(clock);
+        LocalDateTime threshold = now.minusDays(days);
+        Set<String> names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        Map<String, String> online = new HashMap<>();
+        
+        List<ActivityEventEntity> entities = activityEventRepository.findByGameAndPeriod("rust", threshold, now);
+        for (ActivityEventEntity event : entities) {
+            if (event.getTimestamp().isAfter(now)) continue;
+            if (!event.getTimestamp().isBefore(threshold)) names.add(event.getNickname());
+            String key = event.getNickname().toLowerCase(Locale.ROOT);
+            if (event.getAction().equals("CONNECT")) online.put(key, event.getNickname());
+            else online.remove(key);
+        }
+        names.addAll(online.values());
+        return new NicknameReport(days, threshold, now, clock.getZone().getId(), List.copyOf(names));
     }
 
     private static String nicknameKey(String nickname) {
@@ -200,26 +218,6 @@ public class AnalyticsService {
 
     private record Interval(LocalDateTime start, LocalDateTime end) {}
     private record Overlap(long seconds, int sharedDays, int sharedSessions) {}
-
-    @Transactional(readOnly = true)
-    public NicknameReport buildListOfAllNames(int days) {
-        validDays(days);
-        LocalDateTime now = LocalDateTime.now(clock);
-        LocalDateTime threshold = now.minusDays(days);
-        Set<String> names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
-        Map<String, String> online = new HashMap<>();
-        
-        List<ActivityEventEntity> entities = activityEventRepository.findByGameAndPeriod("rust", threshold, now);
-        for (ActivityEventEntity event : entities) {
-            if (event.getTimestamp().isAfter(now)) continue;
-            if (!event.getTimestamp().isBefore(threshold)) names.add(event.getNickname());
-            String key = event.getNickname().toLowerCase(Locale.ROOT);
-            if (event.getAction().equals("CONNECT")) online.put(key, event.getNickname());
-            else online.remove(key);
-        }
-        names.addAll(online.values());
-        return new NicknameReport(days, threshold, now, clock.getZone().getId(), List.copyOf(names));
-    }
 
     private void addSession(Map<LocalDate, List<Session>> daily, long[] hourly,
                             LocalDateTime login, LocalDateTime logout, LocalDateTime threshold, boolean ongoing) {
