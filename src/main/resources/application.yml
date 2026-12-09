@@ -31,13 +31,11 @@ se:
   monitor:
     server-ip: "5.9.118.202"
     query-port: 27021
-    log-file-path: "/app/server_logs/alehouse.txt"
 
 rust:
   monitor:
     server-ip: "80.242.59.104"
     query-port: 35110
-    log-file-path: "/app/server_logs/ggrust#3.txt"
 
 api:
   security:

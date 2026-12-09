@@ -19,13 +19,26 @@ public class AnalyticsService {
     private static final long MIN_SHARED_SESSION_SECONDS = 15 * 60;
     private final ActivityEventRepository activityEventRepository;
     private final Clock clock;
+    private final String game;
 
-    public AnalyticsService(ActivityEventRepository activityEventRepository) {
-        this(activityEventRepository, Clock.systemDefaultZone());
+    public AnalyticsService(ActivityEventRepository repository) {
+        this(repository, "rust", Clock.systemDefaultZone());
     }
 
-    public AnalyticsService(ActivityEventRepository activityEventRepository, Clock clock) {
+    public AnalyticsService(
+            ActivityEventRepository activityEventRepository,
+            String game
+    ) {
+        this(activityEventRepository, game, Clock.systemDefaultZone());
+    }
+
+    public AnalyticsService(
+            ActivityEventRepository activityEventRepository,
+            String game,
+            Clock clock
+    ) {
         this.activityEventRepository = activityEventRepository;
+        this.game = game;
         this.clock = clock;
     }
 
@@ -39,7 +52,7 @@ public class AnalyticsService {
         long[] hourly = new long[24];
         LocalDateTime login = null;
 
-        List<ActivityEventEntity> events = activityEventRepository.findByGameAndPeriod("rust", threshold, now);
+        List<ActivityEventEntity> events = activityEventRepository.findByGameAndPeriod(game, threshold, now);
         for (ActivityEventEntity event : events) {
             if (!event.getNickname().equalsIgnoreCase(nickname) || event.getTimestamp().isAfter(now)) continue;
             if (event.getAction().equals("CONNECT")) {
@@ -69,7 +82,7 @@ public class AnalyticsService {
         validDays(days);
         LocalDateTime now = LocalDateTime.now(clock);
         LocalDateTime threshold = now.minusDays(days);
-        List<ActivityEventEntity> entities = activityEventRepository.findByGameAndNicknameAndPeriod("rust", nickname, threshold, now);
+        List<ActivityEventEntity> entities = activityEventRepository.findByGameAndNicknameAndPeriod(game, nickname, threshold, now);
         List<RawDataReport.ActivityEvent> events = entities.stream()
                 .map(e -> new RawDataReport.ActivityEvent(e.getTimestamp(), e.getAction(), e.getNickname()))
                 .toList();
@@ -84,7 +97,7 @@ public class AnalyticsService {
         LocalDateTime threshold = now.minusDays(days);
         Map<String, PlayerTimeline> timelines = new HashMap<>();
         
-        List<ActivityEventEntity> entities = activityEventRepository.findByGameAndPeriod("rust", threshold, now);
+        List<ActivityEventEntity> entities = activityEventRepository.findByGameAndPeriod(game, threshold, now);
         for (ActivityEventEntity event : entities) {
             if (event.getTimestamp().isAfter(now)) continue;
             PlayerTimeline timeline = timelines.computeIfAbsent(nicknameKey(event.getNickname()),
@@ -135,7 +148,7 @@ public class AnalyticsService {
         Set<String> names = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         Map<String, String> online = new HashMap<>();
         
-        List<ActivityEventEntity> entities = activityEventRepository.findByGameAndPeriod("rust", threshold, now);
+        List<ActivityEventEntity> entities = activityEventRepository.findByGameAndPeriod(game, threshold, now);
         for (ActivityEventEntity event : entities) {
             if (event.getTimestamp().isAfter(now)) continue;
             if (!event.getTimestamp().isBefore(threshold)) names.add(event.getNickname());
